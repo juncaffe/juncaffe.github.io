@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recover the owner seat - Pockee</title>
+    <meta name="theme-color" content="#FFF9F0">
+    <link rel="icon" type="image/webp" href="../assets/images/ic_launcher_512px.webp">
+    <!-- 공동 가계부 오너 복구 가이드. 앱이 ?lang=(ko 등)과 #prepare|#backup|#nobackup|#cooldown|#notme|#safety|#trouble 를 붙여 연다. -->
+    <!-- 복구 기능이 담긴 앱이 나가기 전에는 배포하지 않는다. 화면 · 버튼 이름은 앱 문자열(feature/ledger · settings · user, core:ui)과 같다(2026-11-15 대조). 동작은 앱 · 서버 코드로 확인했고 기기에서는 확인하지 않았다. 특히 기기 이전 · 자동 백업 뒤 같은 카드가 보이는지(backupNote)는 코드로만 확인했다. -->
+    <style>
+        :root { --primary: #9C5F2A; --bg: #FFF9F0; --surface: #fff; --text: #2E231B; --sub: #8A7B70; --border: #EADFD1; }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif; background: var(--bg); color: var(--text); }
+        main { max-width: 560px; margin: 0 auto; padding: 40px 20px 64px; }
+        h1 { font-size: 24px; margin: 0 0 12px; }
+        h2 { font-size: 19px; margin: 36px 0 12px; scroll-margin-top: 16px; }
+        h3 { font-size: 17px; margin: 0 0 12px; color: var(--primary); }
+        p { color: var(--sub); line-height: 1.6; margin: 8px 0; }
+        b { color: var(--text); }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px 16px; margin: 16px 0; }
+        ol { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+        ol > li { counter-increment: step; position: relative; padding-left: 36px; margin: 0 0 16px; line-height: 1.6; color: var(--text); }
+        ol > li:last-child { margin-bottom: 0; }
+        ol > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 13px; background: var(--primary); color: #fff; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        ul { margin: 0; padding-left: 20px; }
+        ul li { line-height: 1.6; margin: 0 0 10px; color: var(--text); }
+        ul li:last-child { margin-bottom: 0; }
+        .card p.note { font-size: 14px; margin: 14px 0 0; }
+        @media (min-width: 760px) {
+            main { max-width: 720px; padding: 56px 40px 80px; }
+            h1 { font-size: 30px; }
+            h2 { font-size: 21px; margin-top: 48px; }
+            .card { padding: 28px; }
+        }
+    </style>
+</head>
+<body>
+<main id="page"></main>
+<script>
+(function () {
+    var T = {
+        en: {
+            title: 'Recover the owner seat of a shared ledger',
+            intro: 'If you lost the owner\'s device by changing phones or reinstalling the app, you can recover the owner seat with the **8-digit recovery PIN** you set when you started sharing.',
+            intro2: 'Editors and viewers don\'t have a recovery PIN. On your new phone, go to **Settings > Ledger Management > Join shared ledger** and enter the reconnect PIN you get from the owner.',
+            hPrep: 'Before you change phones',
+            prep: [
+                'Make sure you remember your **recovery PIN**. If you forgot it, set a new one on your current phone: go to **Settings > Ledger Management**, tap **Members** on the shared ledger card, then **Recovery PIN** > **Change PIN**. Pockee never shows your PIN again.',
+                'Make a backup file with **Settings > Backup > Backup**. Because you have a shared ledger, the backup is locked with a **6-digit backup PIN**. You need it to restore, and it\'s a different number from the 8-digit recovery PIN. With a backup, the ledger code is filled in for you on the new phone.'
+            ],
+            hBackup: 'If you have a backup file (recommended)',
+            backup: [
+                'Install Pockee on your new phone and restore the backup file with **Restore from Backup** on the start screen or **Settings > Backup > Restore**. Enter the 6-digit backup PIN when asked.',
+                'In **Settings > Ledger Management**, open the **⋮** menu on the shared ledger card and tap **Recover owner seat**. The ledger code is already filled in.',
+                'Enter your 8-digit recovery PIN.',
+                'Once you\'re back as owner, Pockee asks you to set a **new recovery PIN**. The PIN used for recovery is cleared after one use.'
+            ],
+            backupNote: 'You\'ll see the same card if you moved your app data with a phone transfer or automatic backup.',
+            hNoBackup: 'If you don\'t have a backup file',
+            nbIntro: 'Your new phone doesn\'t know which shared ledger to recover. Ask another member to send you the recovery info.',
+            hNbMember: 'What the other member does',
+            nbMember: [
+                'In **Settings > Ledger Management**, tap **Members** on the shared ledger card, then tap **Send ledger recovery info**.',
+                'Send it to the owner by messenger or text. The link and the ledger code go in one message. The PIN is not included.'
+            ],
+            hNbOwner: 'What the owner does',
+            nbOwner: [
+                'First, install Pockee on your new phone.',
+                'Tap the link in the message. Pockee\'s recovery screen opens with the ledger code filled in. If it\'s your first time opening Pockee, it opens after you finish the first-time setup. If you tapped the link before installing, tap it again after installing.',
+                'Enter your 8-digit recovery PIN. Once you\'re back as owner, set a new recovery PIN.'
+            ],
+            nbNote: 'If the link doesn\'t open the app, tap **Copy code** on the page that opens. Then in Pockee, go to **Settings > Ledger Management > Join shared ledger**, tap **Recover owner seat**, and paste the code.',
+            nbNote2: 'The shared ledger\'s records are downloaded again from the server. Regular ledgers that were only on your old phone won\'t come back without a backup.',
+            hCool: 'The first 24 hours after recovery',
+            coolIntro: 'In case someone else learned your PIN and took the owner seat, some features are locked for 24 hours after recovery.',
+            cool: [
+                '**Not available:** ending sharing, transferring ownership, removing or disconnecting members, changing roles, inviting members and approving reconnections, editing or deleting existing records',
+                '**Available:** viewing records, adding new records, changing the recovery PIN'
+            ],
+            coolNote: 'Your old phone and the other members get a notification that the owner seat was recovered.',
+            hNotMe: 'If you got a notification but didn\'t recover it yourself',
+            notme: [
+                'If your old phone shows "The owner seat was recovered on another device", tap **Undo** within **24 hours**. The device that recovered it is disconnected right away.',
+                'After undoing, set a **recovery PIN different from before**. Someone else knows the old one.'
+            ],
+            notmeNote: 'If you recovered it yourself on a new phone, tap **Leave on this device only** on the old phone. After 24 hours, recovery can\'t be undone.',
+            hSafe: 'Keep your PIN safe',
+            safe: [
+                'Don\'t use numbers your family or people close to you know, such as birthdays, phone numbers, door lock codes or car numbers. Pockee doesn\'t accept numbers that are too easy, like 12345678 or dates.',
+                'Don\'t tell your PIN to anyone, including other members. Anyone who knows the ledger code and your PIN can take the owner seat.',
+                'Enter your PIN only in the Pockee app. The recovery page on pockee.app has no PIN field either. Any page or message asking for your PIN is fake.'
+            ],
+            hTr: 'Troubleshooting',
+            tr: [
+                '"The ledger code or recovery PIN is incorrect": check your PIN again. If no device uses the owner seat for 30 days, ownership moves to the editor who joined first among those who used the app in the last 30 days. In that case, get a reconnect PIN from the new owner and go to **Join shared ledger**.',
+                '"Too many attempts": try again after the time shown in the app. Each lock lasts up to one day.',
+                'You forgot your PIN and don\'t have your old phone: the owner seat can\'t be recovered. If an editor has used the app in the last 30 days, they become the owner once the owner seat has gone unused for 30 days, and you can get a reconnect PIN from them to rejoin. If there\'s no such editor, the owner seat doesn\'t move. Viewers don\'t become the owner.',
+                'If no one adds, edits or deletes a record for 180 days, the shared ledger is deleted from the server. The records on each person\'s phone stay as a regular ledger.',
+                'The link doesn\'t open the app: it may not open in a messenger app\'s built-in browser. Tap **Copy code** on the page that opens and paste it as described above.'
+            ]
+        },
+        ko: {
+            title: '공동 가계부 오너 자리 되찾기',
+            intro: '폰을 바꾸거나 앱을 다시 설치해 오너 기기를 잃었다면, 공유를 시작할 때 정한 **8자리 복구 PIN**으로 오너 자리를 되찾을 수 있어요.',
+            intro2: '편집 · 보기 멤버는 복구 PIN이 없어요. 새 폰에서 **설정 > 가계부 관리 > 공동 가계부 참여**로 들어가 오너에게 받은 재연결 PIN을 입력하세요.',
+            hPrep: '폰을 바꾸기 전에',
+            prep: [
+                '**복구 PIN**을 기억하는지 확인하세요. 잊었다면 지금 폰의 **설정 > 가계부 관리**에서 공동 가계부 카드의 **멤버**를 누르고 **복구 PIN** > **PIN 바꾸기**로 새로 정하세요. 정한 PIN은 다시 보여 주지 않아요.',
+                '**설정 > 백업**에서 **백업하기**로 백업 파일을 만들어 두세요. 공동 가계부가 있으면 백업은 **6자리 백업 PIN**으로 잠겨요. 복원할 때 필요하고, 8자리 복구 PIN과는 다른 번호예요. 백업이 있으면 새 폰에서 가계부 코드가 저절로 채워져요.'
+            ],
+            hBackup: '백업 파일이 있을 때(권장)',
+            backup: [
+                '새 폰에 Pockee를 설치하고 시작 화면의 **백업에서 복구하기**나 **설정 > 백업**의 **복원하기**로 백업 파일을 복원하세요. 이때 6자리 백업 PIN을 입력해요.',
+                '**설정 > 가계부 관리**의 공동 가계부 카드에서 **⋮** 메뉴를 열고 **오너 자리 되찾기**를 누르세요. 가계부 코드는 이미 채워져 있어요.',
+                '8자리 복구 PIN을 입력하세요.',
+                '오너 자리를 되찾으면 앱이 **새 복구 PIN**을 정하라고 해요. 복구에 쓴 PIN은 한 번 쓰면 지워져요.'
+            ],
+            backupNote: '폰의 기기 이전이나 자동 백업으로 앱 데이터를 옮긴 경우에도 같은 카드가 보여요.',
+            hNoBackup: '백업 파일이 없을 때',
+            nbIntro: '새 폰은 어느 공동 가계부를 되찾을지 몰라요. 다른 멤버에게 복구 정보를 받아야 해요.',
+            hNbMember: '다른 멤버가 할 일',
+            nbMember: [
+                '**설정 > 가계부 관리**에서 공동 가계부 카드의 **멤버**를 누르고 **가계부 복구 정보 보내기**를 누르세요.',
+                '메신저나 문자로 오너에게 보내세요. 링크와 가계부 코드가 한 메시지로 가요. PIN은 들어 있지 않아요.'
+            ],
+            hNbOwner: '오너가 할 일',
+            nbOwner: [
+                '먼저 새 폰에 Pockee를 설치하세요.',
+                '받은 메시지의 링크를 누르세요. 가계부 코드가 채워진 채로 Pockee의 복구 화면이 열려요. Pockee를 처음 여는 거라면 처음 설정을 마친 뒤에 열려요. 설치하기 전에 링크를 눌렀다면 설치한 뒤 다시 누르세요.',
+                '8자리 복구 PIN을 입력하고, 되찾으면 새 복구 PIN을 정하세요.'
+            ],
+            nbNote: '링크가 앱을 열지 않으면 열린 페이지에서 **코드 복사**를 누르세요. 그다음 Pockee의 **설정 > 가계부 관리 > 공동 가계부 참여**에서 **오너 자리 되찾기**를 누르고 코드를 붙여 넣으세요.',
+            nbNote2: '공동 가계부의 기록은 서버에서 다시 받아요. 옛 폰에만 있던 일반 가계부는 백업이 없으면 돌아오지 않아요.',
+            hCool: '되찾은 뒤 24시간',
+            coolIntro: '다른 사람이 PIN을 알아내 오너 자리를 가져간 경우에 대비해, 되찾은 뒤 24시간 동안은 일부 기능이 잠겨요.',
+            cool: [
+                '**쓸 수 없어요:** 공유 끝내기, 오너 넘기기, 멤버 내보내기 · 연결 끊기 · 역할 바꾸기, 멤버 초대와 재연결 승인, 기존 기록 수정 · 삭제',
+                '**쓸 수 있어요:** 기록 보기, 새 기록 추가, 복구 PIN 바꾸기'
+            ],
+            coolNote: '옛 폰과 다른 멤버에게는 오너 자리를 복구했다는 알림이 가요.',
+            hNotMe: '내가 복구하지 않았는데 알림이 왔다면',
+            notme: [
+                '옛 폰에 "다른 기기에서 오너 자리를 복구했어요"가 보이면 **24시간** 안에 **되돌리기**를 누르세요. 복구한 기기는 바로 연결이 끊겨요.',
+                '되돌린 뒤에는 **전과 다른 복구 PIN**을 정하세요. 쓰던 PIN은 다른 사람이 알고 있어요.'
+            ],
+            notmeNote: '새 폰에서 직접 복구했다면 옛 폰에서 **이 기기에서만 나가기**를 누르세요. 24시간이 지나면 되돌릴 수 없어요.',
+            hSafe: 'PIN을 안전하게 지키기',
+            safe: [
+                '생일 · 전화번호 · 집 비밀번호 · 차 번호처럼 가족이나 가까운 사람이 아는 숫자는 쓰지 마세요. 12345678이나 날짜처럼 너무 쉬운 번호는 Pockee가 받지 않아요.',
+                '다른 멤버를 포함해 누구에게도 PIN을 알려 주지 마세요. 가계부 코드와 PIN을 아는 사람은 오너 자리를 가져갈 수 있어요.',
+                'PIN은 Pockee 앱에서만 입력하세요. pockee.app의 복구 페이지에도 PIN 입력칸은 없어요. PIN을 묻는 페이지나 메시지는 가짜예요.'
+            ],
+            hTr: '잘 안 될 때',
+            tr: [
+                '"가계부 코드나 복구 PIN이 맞지 않아요": PIN을 다시 확인하세요. 30일 동안 어떤 기기도 오너 자리를 쓰지 않으면, 최근 30일 안에 앱을 쓴 편집 멤버 중 가장 먼저 들어온 멤버에게 오너가 넘어가요. 그랬다면 새 오너에게 재연결 PIN을 받아 **공동 가계부 참여**로 들어가세요.',
+                '"시도가 너무 많아 잠겼어요": 앱에 보이는 시각이 지난 뒤 다시 해 보세요. 잠금은 한 번에 최대 하루예요.',
+                'PIN도 잊었고 옛 폰도 없어요: 오너 자리를 되찾을 수 없어요. 최근 30일 안에 앱을 쓴 편집 멤버가 있으면 오너 자리가 30일 동안 쓰이지 않은 뒤 그 멤버가 오너가 되고, 새 오너에게 재연결 PIN을 받아 다시 들어갈 수 있어요. 그런 편집 멤버가 없으면 오너 자리는 넘어가지 않아요. 보기 멤버는 오너가 되지 않아요.',
+                '180일 동안 아무도 기록을 추가 · 수정 · 삭제하지 않으면 공동 가계부는 서버에서 지워져요. 각자의 폰에 있던 기록은 일반 가계부로 남아요.',
+                '링크를 눌러도 앱이 열리지 않아요: 카카오톡처럼 앱 안의 브라우저에서는 열리지 않을 수 있어요. 열린 페이지에서 **코드 복사**를 누른 뒤 위의 방법으로 붙여 넣으세요.'
+            ]
+        },
+        ja: {
+            title: '共有家計簿のオーナーの席を取り戻す',
+            intro: '機種変更やアプリの再インストールでオーナーの端末を失った場合は、共有を始めたときに決めた**8桁の復旧PIN**でオーナーの席を取り戻せます。',
+            intro2: '編集・閲覧メンバーには復旧PINがありません。新しい端末で**設定 > 家計簿管理 > 共有家計簿に参加**を開き、オーナーから受け取った再接続PINを入力してください。',
+            hPrep: '機種変更の前に',
+            prep: [
+                '**復旧PIN**を覚えているか確認してください。忘れた場合は、今の端末の**設定 > 家計簿管理**で共有家計簿カードの**メンバー**をタップし、**復旧PIN** > **PINを変更**から新しく決めてください。決めたPINは二度と表示されません。',
+                '**設定 > バックアップ**の**バックアップ**で、バックアップファイルを作っておきましょう。共有家計簿があると、バックアップは**6桁のバックアップPIN**でロックされます。復元時に必要で、8桁の復旧PINとは別の番号です。バックアップがあれば、新しい端末では家計簿コードが自動で入力されます。'
+            ],
+            hBackup: 'バックアップファイルがある場合(おすすめ)',
+            backup: [
+                '新しい端末にPockeeをインストールし、最初の画面の**バックアップから復元**か、**設定 > バックアップ**の**復元**でバックアップファイルを復元します。このとき6桁のバックアップPINを入力します。',
+                '**設定 > 家計簿管理**の共有家計簿カードで**⋮**メニューを開き、**オーナーの席を取り戻す**をタップします。家計簿コードはすでに入力されています。',
+                '8桁の復旧PINを入力します。',
+                'オーナーの席を取り戻すと、アプリが**新しい復旧PIN**を決めるよう求めます。復旧に使ったPINは一度使うと消去されます。'
+            ],
+            backupNote: '端末の移行や自動バックアップでアプリのデータを移した場合も、同じカードが表示されます。',
+            hNoBackup: 'バックアップファイルがない場合',
+            nbIntro: '新しい端末は、どの共有家計簿を取り戻すのかわかりません。ほかのメンバーに復旧情報を送ってもらいましょう。',
+            hNbMember: 'ほかのメンバーがすること',
+            nbMember: [
+                '**設定 > 家計簿管理**で共有家計簿カードの**メンバー**をタップし、**家計簿の復旧情報を送る**をタップします。',
+                'メッセージアプリやSMSでオーナーに送ります。リンクと家計簿コードが1通のメッセージで届きます。PINは含まれません。'
+            ],
+            hNbOwner: 'オーナーがすること',
+            nbOwner: [
+                'まず新しい端末にPockeeをインストールします。',
+                '受け取ったメッセージのリンクをタップします。家計簿コードが入力された状態で、Pockeeの復旧画面が開きます。Pockeeを初めて開く場合は、初期設定を終えたあとに開きます。インストール前にリンクをタップした場合は、インストール後にもう一度タップしてください。',
+                '8桁の復旧PINを入力し、取り戻したら新しい復旧PINを決めます。'
+            ],
+            nbNote: 'リンクからアプリが開かない場合は、開いたページで**コードをコピー**をタップします。そのあとPockeeの**設定 > 家計簿管理 > 共有家計簿に参加**で**オーナーの席を取り戻す**をタップし、コードを貼り付けます。',
+            nbNote2: '共有家計簿の記録はサーバーから受け取り直します。古い端末にだけあった通常の家計簿は、バックアップがないと戻りません。',
+            hCool: '取り戻してから24時間',
+            coolIntro: 'ほかの人がPINを知ってオーナーの席を奪った場合に備えて、取り戻してから24時間は一部の機能が使えません。',
+            cool: [
+                '**使えない機能:** 共有の終了、オーナーの譲渡、メンバーの退出・接続解除・役割の変更、メンバーの招待と再接続の承認、既存の記録の編集・削除',
+                '**使える機能:** 記録の閲覧、新しい記録の追加、復旧PINの変更'
+            ],
+            coolNote: '古い端末とほかのメンバーには、オーナーの席が復旧されたことが通知されます。',
+            hNotMe: '自分で復旧していないのに通知が来たら',
+            notme: [
+                '古い端末に「別の端末でオーナーの席が復旧されました」と表示されたら、**24時間**以内に**元に戻す**をタップします。復旧した端末はすぐに接続が切れます。',
+                '元に戻したら、**前とは違う復旧PIN**を決めてください。これまでのPINはほかの人に知られています。'
+            ],
+            notmeNote: '新しい端末で自分で復旧した場合は、古い端末で**この端末だけ退出**をタップします。24時間を過ぎると元に戻せません。',
+            hSafe: 'PINを安全に守る',
+            safe: [
+                '誕生日・電話番号・玄関の暗証番号・車のナンバーなど、家族や身近な人が知っている数字は使わないでください。12345678や日付のような簡単すぎる番号は、Pockeeが受け付けません。',
+                'ほかのメンバーを含め、誰にもPINを教えないでください。家計簿コードとPINを知っている人は、オーナーの席を奪えます。',
+                'PINはPockeeアプリでだけ入力してください。pockee.appの復旧ページにもPINの入力欄はありません。PINを求めるページやメッセージは偽物です。'
+            ],
+            hTr: 'うまくいかないとき',
+            tr: [
+                '「家計簿コードまたは復旧PINが正しくありません」: PINをもう一度確認してください。30日間どの端末もオーナーの席を使わないと、最近30日以内にアプリを使った編集メンバーのうち、最初に参加したメンバーにオーナーが移ります。その場合は新しいオーナーから再接続PINを受け取り、**共有家計簿に参加**から入ってください。',
+                '「試行回数が多すぎるためロックされました」: アプリに表示された時刻を過ぎてから、もう一度試してください。ロックは1回につき最長1日です。',
+                'PINを忘れ、古い端末もない: オーナーの席は取り戻せません。最近30日以内にアプリを使った編集メンバーがいれば、オーナーの席が30日間使われなかったあとにそのメンバーがオーナーになり、新しいオーナーから再接続PINを受け取って戻れます。そのような編集メンバーがいなければ、オーナーの席は移りません。閲覧メンバーはオーナーになりません。',
+                '180日間、誰も記録を追加・編集・削除しないと、共有家計簿はサーバーから削除されます。それぞれの端末にあった記録は通常の家計簿として残ります。',
+                'リンクをタップしてもアプリが開かない: メッセージアプリ内のブラウザでは開かないことがあります。開いたページで**コードをコピー**をタップし、上の方法で貼り付けてください。'
+            ]
+        },
+        'zh-cn': {
+            title: '找回共享账本的所有者席位',
+            intro: '如果因换手机或重装应用而失去了所有者的设备，可以用开始共享时设置的**8位恢复PIN**找回所有者席位。',
+            intro2: '编辑和查看成员没有恢复PIN。请在新手机上打开**设置 > 账本管理 > 加入共享账本**，输入从所有者那里拿到的重新连接PIN。',
+            hPrep: '换手机之前',
+            prep: [
+                '请确认你还记得**恢复PIN**。如果忘了，请在当前手机的**设置 > 账本管理**中点按共享账本卡片上的**成员**，再通过**恢复PIN** > **更改PIN**重新设置。设置后的PIN不会再次显示。',
+                '在**设置 > 备份**中点按**备份**，提前生成备份文件。有共享账本时，备份会用**6位备份PIN**加密。恢复时需要它，它和8位恢复PIN是不同的号码。有备份的话，新手机上会自动填好账本代码。'
+            ],
+            hBackup: '有备份文件时（推荐）',
+            backup: [
+                '在新手机上安装Pockee，通过开始页面的**从备份恢复**或**设置 > 备份**中的**恢复**，恢复备份文件。此时需要输入6位备份PIN。',
+                '在**设置 > 账本管理**的共享账本卡片上打开**⋮**菜单，点按**找回所有者席位**。账本代码已自动填好。',
+                '输入8位恢复PIN。',
+                '找回所有者席位后，应用会要求你设置**新的恢复PIN**。用于恢复的PIN用过一次就会被清除。'
+            ],
+            backupNote: '通过换机迁移或自动备份转移应用数据时，也会显示同样的卡片。',
+            hNoBackup: '没有备份文件时',
+            nbIntro: '新手机不知道要找回哪个共享账本，需要请其他成员发送恢复信息。',
+            hNbMember: '其他成员要做的',
+            nbMember: [
+                '在**设置 > 账本管理**中点按共享账本卡片上的**成员**，再点按**发送账本恢复信息**。',
+                '通过聊天应用或短信发给所有者。链接和账本代码在同一条消息里。消息中不含PIN。'
+            ],
+            hNbOwner: '所有者要做的',
+            nbOwner: [
+                '先在新手机上安装Pockee。',
+                '点按收到的消息中的链接。Pockee的恢复页面会打开，并已填好账本代码。如果是第一次打开Pockee，会在完成初始设置后打开。如果在安装前点按了链接，请在安装后再点按一次。',
+                '输入8位恢复PIN，找回后设置新的恢复PIN。'
+            ],
+            nbNote: '如果链接没有打开应用，请在打开的网页上点按**复制代码**。然后在Pockee的**设置 > 账本管理 > 加入共享账本**中点按**找回所有者席位**，粘贴代码。',
+            nbNote2: '共享账本的记录会从服务器重新下载。只存在于旧手机上的普通账本，没有备份就无法找回。',
+            hCool: '找回后的24小时',
+            coolIntro: '为防止他人得知PIN后夺走所有者席位，找回后的24小时内部分功能会被锁定。',
+            cool: [
+                '**不能使用：**结束共享、转让所有者、移出成员或断开连接、更改角色、邀请成员和批准重新连接、编辑或删除已有记录',
+                '**可以使用：**查看记录、添加新记录、更改恢复PIN'
+            ],
+            coolNote: '旧手机和其他成员会收到所有者席位已被恢复的通知。',
+            hNotMe: '不是自己恢复却收到通知时',
+            notme: [
+                '如果旧手机上显示“所有者席位已在其他设备上恢复”，请在**24小时**内点按**撤销**。完成恢复的设备会立即断开连接。',
+                '撤销后，请设置**与之前不同的恢复PIN**。原来的PIN已被他人知道。'
+            ],
+            notmeNote: '如果是你自己在新手机上恢复的，请在旧手机上点按**仅在此设备上退出**。超过24小时后就无法撤销。',
+            hSafe: '保护好你的PIN',
+            safe: [
+                '不要使用生日、电话号码、门锁密码、车牌号等家人或身边的人知道的数字。像12345678或日期这样过于简单的号码，Pockee不会接受。',
+                '不要把PIN告诉任何人，包括其他成员。知道账本代码和PIN的人可以夺走所有者席位。',
+                '只在Pockee应用中输入PIN。pockee.app的恢复网页上也没有PIN输入框。索要PIN的网页或消息都是假的。'
+            ],
+            hTr: '遇到问题时',
+            tr: [
+                '“账本代码或恢复PIN不正确”：请再次确认PIN。如果30天内没有任何设备使用所有者席位，所有者会转给最近30天内用过应用的编辑成员中最早加入的那位。这种情况下，请向新所有者索取重新连接PIN，从**加入共享账本**进入。',
+                '“尝试次数过多，已被锁定”：请在应用显示的时间之后再试。每次锁定最长1天。',
+                '忘了PIN，也没有旧手机：无法找回所有者席位。如果有最近30天内用过应用的编辑成员，在所有者席位30天未被使用后，该成员会成为所有者，你可以向新所有者索取重新连接PIN重新加入。如果没有这样的编辑成员，所有者席位不会转移。查看成员不会成为所有者。',
+                '如果180天内没有人添加、编辑或删除记录，共享账本会从服务器删除。每个人手机上的记录会作为普通账本保留。',
+                '点按链接后应用没有打开：在聊天应用的内置浏览器中可能无法打开。请在打开的网页上点按**复制代码**，再按上面的方法粘贴。'
+            ]
+        },
+        'zh-tw': {
+            title: '取回共享帳本的擁有者席位',
+            intro: '如果因為換手機或重新安裝 App 而失去擁有者的裝置，可以用開始共享時設定的**8位數復原PIN**取回擁有者席位。',
+            intro2: '編輯與檢視成員沒有復原PIN。請在新手機上開啟**設定 > 帳本管理 > 加入共享帳本**，輸入向擁有者取得的重新連線PIN。',
+            hPrep: '換手機之前',
+            prep: [
+                '請確認你還記得**復原PIN**。如果忘了，請在目前手機的**設定 > 帳本管理**中點按共享帳本卡片上的**成員**，再透過**復原PIN** > **變更PIN**重新設定。設定好的PIN不會再顯示。',
+                '在**設定 > 備份**中點按**備份**，先建立備份檔。有共享帳本時，備份會以**6位數備份PIN**加密。還原時需要它，它和8位數復原PIN是不同的號碼。有備份的話，新手機上會自動填好帳本代碼。'
+            ],
+            hBackup: '有備份檔時（建議）',
+            backup: [
+                '在新手機上安裝Pockee，透過開始畫面的**從備份還原**或**設定 > 備份**中的**還原**，還原備份檔。這時需要輸入6位數備份PIN。',
+                '在**設定 > 帳本管理**的共享帳本卡片上開啟**⋮**選單，點按**取回擁有者席位**。帳本代碼已自動填好。',
+                '輸入8位數復原PIN。',
+                '取回擁有者席位後，App會要求你設定**新的復原PIN**。用於復原的PIN用過一次就會被清除。'
+            ],
+            backupNote: '透過手機移轉或自動備份搬移 App 資料時，也會顯示同樣的卡片。',
+            hNoBackup: '沒有備份檔時',
+            nbIntro: '新手機不知道要取回哪一個共享帳本，需要請其他成員傳送復原資訊。',
+            hNbMember: '其他成員要做的事',
+            nbMember: [
+                '在**設定 > 帳本管理**中點按共享帳本卡片上的**成員**，再點按**傳送帳本復原資訊**。',
+                '透過通訊軟體或簡訊傳給擁有者。連結和帳本代碼會在同一則訊息中。訊息裡不含PIN。'
+            ],
+            hNbOwner: '擁有者要做的事',
+            nbOwner: [
+                '先在新手機上安裝Pockee。',
+                '點按收到的訊息中的連結。Pockee的復原畫面會開啟，並已填好帳本代碼。如果是第一次開啟Pockee，會在完成初始設定後開啟。如果在安裝前點按了連結，請在安裝後再點按一次。',
+                '輸入8位數復原PIN，取回後設定新的復原PIN。'
+            ],
+            nbNote: '如果連結沒有開啟 App，請在開啟的網頁上點按**複製代碼**。接著在Pockee的**設定 > 帳本管理 > 加入共享帳本**中點按**取回擁有者席位**，貼上代碼。',
+            nbNote2: '共享帳本的紀錄會從伺服器重新下載。只存在舊手機上的一般帳本，沒有備份就無法找回。',
+            hCool: '取回後的24小時',
+            coolIntro: '為了防止他人得知PIN後奪走擁有者席位，取回後的24小時內部分功能會被鎖定。',
+            cool: [
+                '**無法使用：**結束共享、轉讓擁有者、移出成員或中斷連線、變更角色、邀請成員與核准重新連線、編輯或刪除既有紀錄',
+                '**可以使用：**檢視紀錄、新增紀錄、變更復原PIN'
+            ],
+            coolNote: '舊手機和其他成員會收到擁有者席位已被復原的通知。',
+            hNotMe: '不是自己復原卻收到通知時',
+            notme: [
+                '如果舊手機上顯示「擁有者席位已在其他裝置上復原」，請在**24小時**內點按**撤銷**。完成復原的裝置會立即中斷連線。',
+                '撤銷後，請設定**與之前不同的復原PIN**。原本的PIN已經被他人知道。'
+            ],
+            notmeNote: '如果是你自己在新手機上復原的，請在舊手機上點按**僅在此裝置退出**。超過24小時後就無法撤銷。',
+            hSafe: '保護好你的PIN',
+            safe: [
+                '不要使用生日、電話號碼、大門密碼、車牌號碼等家人或身邊的人知道的數字。像12345678或日期這類太簡單的號碼，Pockee不會接受。',
+                '不要把PIN告訴任何人，包括其他成員。知道帳本代碼和PIN的人可以奪走擁有者席位。',
+                '只在Pockee App中輸入PIN。pockee.app的復原網頁上也沒有PIN輸入欄。要求提供PIN的網頁或訊息都是假的。'
+            ],
+            hTr: '遇到問題時',
+            tr: [
+                '「帳本代碼或復原PIN不正確」：請再次確認PIN。如果30天內沒有任何裝置使用擁有者席位，擁有者會轉給最近30天內用過App的編輯成員中最早加入的那位。這時請向新的擁有者索取重新連線PIN，從**加入共享帳本**進入。',
+                '「嘗試次數過多，已被鎖定」：請在 App 顯示的時間之後再試一次。每次鎖定最長1天。',
+                '忘了PIN，也沒有舊手機：無法取回擁有者席位。如果有最近30天內用過App的編輯成員，在擁有者席位30天未被使用後，該成員會成為擁有者，你可以向新的擁有者索取重新連線PIN重新加入。如果沒有這樣的編輯成員，擁有者席位不會轉移。檢視成員不會成為擁有者。',
+                '如果180天內沒有人新增、編輯或刪除紀錄，共享帳本會從伺服器刪除。每個人手機上的紀錄會保留為一般帳本。',
+                '點按連結後 App 沒有開啟：在通訊軟體內建的瀏覽器中可能無法開啟。請在開啟的網頁上點按**複製代碼**，再依上面的方法貼上。'
+            ]
+        },
+        vi: {
+            title: 'Lấy lại chỗ chủ sở hữu của sổ chi tiêu chung',
+            intro: 'Nếu bạn mất thiết bị của chủ sở hữu vì đổi điện thoại hoặc cài lại ứng dụng, bạn có thể lấy lại chỗ chủ sở hữu bằng **mã PIN khôi phục 8 chữ số** đã đặt khi bắt đầu chia sẻ.',
+            intro2: 'Thành viên biên tập và thành viên xem không có mã PIN khôi phục. Trên điện thoại mới, hãy mở **Cài đặt > Quản lý sổ chi tiêu > Tham gia sổ chi tiêu chung** và nhập mã PIN kết nối lại nhận từ chủ sở hữu.',
+            hPrep: 'Trước khi đổi điện thoại',
+            prep: [
+                'Hãy chắc rằng bạn còn nhớ **mã PIN khôi phục**. Nếu quên, hãy đặt mã mới trên điện thoại hiện tại: vào **Cài đặt > Quản lý sổ chi tiêu**, nhấn **Thành viên** trên thẻ sổ chi tiêu chung, rồi chọn **Mã PIN khôi phục** > **Đổi mã PIN**. Pockee sẽ không hiển thị lại mã PIN.',
+                'Hãy tạo tệp sao lưu bằng **Cài đặt > Sao lưu > Sao lưu**. Khi có sổ chi tiêu chung, bản sao lưu được khóa bằng **mã PIN sao lưu 6 chữ số**. Bạn cần mã này để khôi phục, và đây là mã khác với mã PIN khôi phục 8 chữ số. Có bản sao lưu thì mã sổ sẽ được điền sẵn trên điện thoại mới.'
+            ],
+            hBackup: 'Khi có tệp sao lưu (khuyên dùng)',
+            backup: [
+                'Cài Pockee trên điện thoại mới và khôi phục tệp sao lưu bằng **Khôi phục từ bản sao lưu** ở màn hình bắt đầu hoặc **Cài đặt > Sao lưu > Khôi phục**. Lúc này hãy nhập mã PIN sao lưu 6 chữ số.',
+                'Trong **Cài đặt > Quản lý sổ chi tiêu**, mở menu **⋮** trên thẻ sổ chi tiêu chung rồi nhấn **Lấy lại chỗ chủ sở hữu**. Mã sổ đã được điền sẵn.',
+                'Nhập mã PIN khôi phục 8 chữ số.',
+                'Sau khi lấy lại chỗ chủ sở hữu, ứng dụng sẽ yêu cầu bạn đặt **mã PIN khôi phục mới**. Mã PIN dùng để khôi phục sẽ bị xóa sau một lần dùng.'
+            ],
+            backupNote: 'Nếu bạn chuyển dữ liệu ứng dụng bằng tính năng chuyển sang điện thoại mới hoặc sao lưu tự động, bạn cũng sẽ thấy thẻ này.',
+            hNoBackup: 'Khi không có tệp sao lưu',
+            nbIntro: 'Điện thoại mới không biết cần lấy lại sổ chi tiêu chung nào. Hãy nhờ một thành viên khác gửi thông tin khôi phục.',
+            hNbMember: 'Việc của thành viên khác',
+            nbMember: [
+                'Trong **Cài đặt > Quản lý sổ chi tiêu**, nhấn **Thành viên** trên thẻ sổ chi tiêu chung, rồi nhấn **Gửi thông tin khôi phục sổ**.',
+                'Gửi cho chủ sở hữu qua ứng dụng nhắn tin hoặc SMS. Liên kết và mã sổ nằm trong cùng một tin nhắn. Tin nhắn không có mã PIN.'
+            ],
+            hNbOwner: 'Việc của chủ sở hữu',
+            nbOwner: [
+                'Trước tiên, hãy cài Pockee trên điện thoại mới.',
+                'Nhấn vào liên kết trong tin nhắn. Màn hình khôi phục của Pockee sẽ mở ra với mã sổ đã được điền sẵn. Nếu đây là lần đầu mở Pockee, màn hình này sẽ mở sau khi bạn hoàn tất thiết lập ban đầu. Nếu bạn nhấn liên kết trước khi cài, hãy nhấn lại sau khi cài.',
+                'Nhập mã PIN khôi phục 8 chữ số. Sau khi lấy lại, hãy đặt mã PIN khôi phục mới.'
+            ],
+            nbNote: 'Nếu liên kết không mở ứng dụng, hãy nhấn **Sao chép mã** trên trang vừa mở. Sau đó trong Pockee, vào **Cài đặt > Quản lý sổ chi tiêu > Tham gia sổ chi tiêu chung**, nhấn **Lấy lại chỗ chủ sở hữu** và dán mã.',
+            nbNote2: 'Ghi chép của sổ chi tiêu chung sẽ được tải lại từ máy chủ. Các sổ thường chỉ có trên điện thoại cũ sẽ không quay lại nếu không có bản sao lưu.',
+            hCool: '24 giờ đầu sau khi lấy lại',
+            coolIntro: 'Để đề phòng trường hợp người khác biết mã PIN và chiếm chỗ chủ sở hữu, một số tính năng bị khóa trong 24 giờ sau khi lấy lại.',
+            cool: [
+                '**Không dùng được:** kết thúc chia sẻ, chuyển quyền chủ sở hữu, xóa hoặc ngắt kết nối thành viên, đổi vai trò, mời thành viên và duyệt kết nối lại, sửa hoặc xóa ghi chép đã có',
+                '**Dùng được:** xem ghi chép, thêm ghi chép mới, đổi mã PIN khôi phục'
+            ],
+            coolNote: 'Điện thoại cũ và các thành viên khác sẽ nhận được thông báo rằng chỗ chủ sở hữu đã được khôi phục.',
+            hNotMe: 'Nếu bạn nhận được thông báo dù không tự khôi phục',
+            notme: [
+                'Nếu điện thoại cũ hiện "Chỗ chủ sở hữu đã được khôi phục trên thiết bị khác", hãy nhấn **Hoàn tác** trong vòng **24 giờ**. Thiết bị đã khôi phục sẽ bị ngắt kết nối ngay.',
+                'Sau khi hoàn tác, hãy đặt **mã PIN khôi phục khác với mã cũ**. Người khác đã biết mã cũ.'
+            ],
+            notmeNote: 'Nếu chính bạn đã khôi phục trên điện thoại mới, hãy nhấn **Chỉ rời trên thiết bị này** trên điện thoại cũ. Sau 24 giờ sẽ không thể hoàn tác.',
+            hSafe: 'Giữ an toàn cho mã PIN',
+            safe: [
+                'Đừng dùng những số mà gia đình hoặc người quen biết, như ngày sinh, số điện thoại, mã khóa cửa hay biển số xe. Pockee không nhận những số quá dễ như 12345678 hoặc ngày tháng.',
+                'Đừng cho ai biết mã PIN, kể cả các thành viên khác. Ai biết mã sổ và mã PIN đều có thể chiếm chỗ chủ sở hữu.',
+                'Chỉ nhập mã PIN trong ứng dụng Pockee. Trang khôi phục trên pockee.app cũng không có ô nhập mã PIN. Mọi trang hoặc tin nhắn hỏi mã PIN đều là giả mạo.'
+            ],
+            hTr: 'Khi gặp sự cố',
+            tr: [
+                '"Mã sổ hoặc mã PIN khôi phục không đúng": hãy kiểm tra lại mã PIN. Nếu trong 30 ngày không có thiết bị nào dùng chỗ chủ sở hữu, quyền chủ sở hữu sẽ chuyển cho thành viên biên tập tham gia sớm nhất trong số những người đã dùng ứng dụng trong 30 ngày gần đây. Khi đó, hãy xin chủ sở hữu mới mã PIN kết nối lại và vào **Tham gia sổ chi tiêu chung**.',
+                '"Bạn đã thử quá nhiều lần nên bị khóa": hãy thử lại sau thời điểm hiển thị trong ứng dụng. Mỗi lần khóa kéo dài tối đa 1 ngày.',
+                'Bạn quên mã PIN và không còn điện thoại cũ: không thể lấy lại chỗ chủ sở hữu. Nếu có thành viên biên tập đã dùng ứng dụng trong 30 ngày gần đây, người đó sẽ thành chủ sở hữu khi chỗ chủ sở hữu không được dùng trong 30 ngày, và bạn có thể xin họ mã PIN kết nối lại để tham gia lại. Nếu không có thành viên biên tập như vậy, chỗ chủ sở hữu sẽ không được chuyển. Thành viên xem không trở thành chủ sở hữu.',
+                'Nếu trong 180 ngày không ai thêm, sửa hoặc xóa ghi chép, sổ chi tiêu chung sẽ bị xóa khỏi máy chủ. Ghi chép trên điện thoại của mỗi người vẫn được giữ lại dưới dạng sổ thường.',
+                'Nhấn liên kết nhưng ứng dụng không mở: liên kết có thể không mở được trong trình duyệt tích hợp của ứng dụng nhắn tin. Hãy nhấn **Sao chép mã** trên trang vừa mở và dán theo cách ở trên.'
+            ]
+        },
+        id: {
+            title: 'Mengambil kembali kursi pemilik buku kas bersama',
+            intro: 'Jika Anda kehilangan perangkat pemilik karena ganti ponsel atau memasang ulang aplikasi, Anda bisa mengambil kembali kursi pemilik dengan **PIN pemulihan 8 digit** yang Anda buat saat mulai berbagi.',
+            intro2: 'Anggota yang bisa edit atau hanya lihat tidak punya PIN pemulihan. Di ponsel baru, buka **Pengaturan > Kelola Buku Kas > Gabung ke buku kas bersama** dan masukkan PIN sambung ulang yang Anda terima dari pemilik.',
+            hPrep: 'Sebelum ganti ponsel',
+            prep: [
+                'Pastikan Anda ingat **PIN pemulihan**. Jika lupa, buat yang baru di ponsel sekarang: buka **Pengaturan > Kelola Buku Kas**, ketuk **Anggota** di kartu buku kas bersama, lalu **PIN pemulihan** > **Ubah PIN**. Pockee tidak akan menampilkan PIN Anda lagi.',
+                'Buat file cadangan lewat **Pengaturan > Cadangan > Cadangkan**. Jika ada buku kas bersama, cadangan dikunci dengan **PIN cadangan 6 digit**. PIN ini diperlukan untuk memulihkan, dan berbeda dari PIN pemulihan 8 digit. Dengan cadangan, kode buku kas terisi otomatis di ponsel baru.'
+            ],
+            hBackup: 'Jika ada file cadangan (disarankan)',
+            backup: [
+                'Pasang Pockee di ponsel baru dan pulihkan file cadangan lewat **Pulihkan dari Cadangan** di layar awal atau **Pengaturan > Cadangan > Pulihkan**. Saat itu, masukkan PIN cadangan 6 digit.',
+                'Di **Pengaturan > Kelola Buku Kas**, buka menu **⋮** di kartu buku kas bersama lalu ketuk **Ambil kembali kursi pemilik**. Kode buku kas sudah terisi.',
+                'Masukkan PIN pemulihan 8 digit.',
+                'Setelah kursi pemilik kembali, aplikasi meminta Anda membuat **PIN pemulihan baru**. PIN yang dipakai untuk pemulihan dihapus setelah sekali pakai.'
+            ],
+            backupNote: 'Kartu yang sama juga muncul jika Anda memindahkan data aplikasi lewat fitur pindah ponsel atau cadangan otomatis.',
+            hNoBackup: 'Jika tidak ada file cadangan',
+            nbIntro: 'Ponsel baru tidak tahu buku kas bersama mana yang harus diambil kembali. Minta anggota lain mengirimkan info pemulihan.',
+            hNbMember: 'Yang dilakukan anggota lain',
+            nbMember: [
+                'Di **Pengaturan > Kelola Buku Kas**, ketuk **Anggota** di kartu buku kas bersama, lalu ketuk **Kirim info pemulihan buku kas**.',
+                'Kirim ke pemilik lewat aplikasi pesan atau SMS. Tautan dan kode buku kas ada dalam satu pesan. PIN tidak ikut di dalamnya.'
+            ],
+            hNbOwner: 'Yang dilakukan pemilik',
+            nbOwner: [
+                'Pasang Pockee di ponsel baru terlebih dahulu.',
+                'Ketuk tautan di pesan yang diterima. Layar pemulihan Pockee terbuka dengan kode buku kas sudah terisi. Jika ini pertama kalinya Anda membuka Pockee, layar ini terbuka setelah pengaturan awal selesai. Jika Anda mengetuk tautan sebelum memasang aplikasi, ketuk lagi setelah memasangnya.',
+                'Masukkan PIN pemulihan 8 digit. Setelah kursi kembali, buat PIN pemulihan baru.'
+            ],
+            nbNote: 'Jika tautan tidak membuka aplikasi, ketuk **Salin kode** di halaman yang terbuka. Lalu di Pockee, buka **Pengaturan > Kelola Buku Kas > Gabung ke buku kas bersama**, ketuk **Ambil kembali kursi pemilik**, dan tempel kodenya.',
+            nbNote2: 'Catatan buku kas bersama akan diunduh lagi dari server. Buku kas biasa yang hanya ada di ponsel lama tidak akan kembali tanpa cadangan.',
+            hCool: '24 jam pertama setelah pemulihan',
+            coolIntro: 'Untuk berjaga-jaga jika orang lain mengetahui PIN dan mengambil kursi pemilik, beberapa fitur dikunci selama 24 jam setelah pemulihan.',
+            cool: [
+                '**Tidak bisa:** mengakhiri berbagi, mengalihkan kepemilikan, mengeluarkan atau memutus anggota, mengubah peran, mengundang anggota dan menyetujui sambung ulang, mengedit atau menghapus catatan yang sudah ada',
+                '**Bisa:** melihat catatan, menambah catatan baru, mengubah PIN pemulihan'
+            ],
+            coolNote: 'Ponsel lama dan anggota lain mendapat notifikasi bahwa kursi pemilik telah dipulihkan.',
+            hNotMe: 'Jika ada notifikasi padahal Anda tidak memulihkannya',
+            notme: [
+                'Jika ponsel lama menampilkan "Kursi pemilik dipulihkan di perangkat lain", ketuk **Batalkan** dalam **24 jam**. Perangkat yang memulihkan langsung terputus.',
+                'Setelah membatalkan, buat **PIN pemulihan yang berbeda dari sebelumnya**. Orang lain sudah tahu PIN yang lama.'
+            ],
+            notmeNote: 'Jika Anda sendiri yang memulihkan di ponsel baru, ketuk **Keluar dari perangkat ini saja** di ponsel lama. Setelah 24 jam, pemulihan tidak bisa dibatalkan.',
+            hSafe: 'Jaga PIN Anda tetap aman',
+            safe: [
+                'Jangan pakai angka yang diketahui keluarga atau orang dekat, seperti tanggal lahir, nomor telepon, kode kunci pintu, atau pelat nomor kendaraan. Pockee tidak menerima angka yang terlalu mudah, seperti 12345678 atau tanggal.',
+                'Jangan beri tahu PIN kepada siapa pun, termasuk anggota lain. Siapa pun yang tahu kode buku kas dan PIN bisa mengambil kursi pemilik.',
+                'Masukkan PIN hanya di aplikasi Pockee. Halaman pemulihan di pockee.app juga tidak punya kolom PIN. Halaman atau pesan apa pun yang meminta PIN adalah palsu.'
+            ],
+            hTr: 'Jika ada masalah',
+            tr: [
+                '"Kode buku kas atau PIN pemulihan salah": periksa lagi PIN Anda. Jika selama 30 hari tidak ada perangkat yang memakai kursi pemilik, kepemilikan pindah ke anggota yang bisa edit yang bergabung paling awal di antara yang memakai aplikasi dalam 30 hari terakhir. Dalam hal itu, minta PIN sambung ulang dari pemilik baru dan masuk lewat **Gabung ke buku kas bersama**.',
+                '"Terlalu banyak percobaan sehingga terkunci": coba lagi setelah waktu yang ditampilkan di aplikasi. Setiap kunci berlaku paling lama 1 hari.',
+                'Anda lupa PIN dan tidak punya ponsel lama: kursi pemilik tidak bisa diambil kembali. Jika ada anggota yang bisa edit yang memakai aplikasi dalam 30 hari terakhir, dia menjadi pemilik setelah kursi pemilik tidak dipakai selama 30 hari, dan Anda bisa meminta PIN sambung ulang darinya untuk bergabung lagi. Jika tidak ada anggota seperti itu, kursi pemilik tidak berpindah. Anggota yang hanya lihat tidak menjadi pemilik.',
+                'Jika selama 180 hari tidak ada yang menambah, mengedit, atau menghapus catatan, buku kas bersama dihapus dari server. Catatan di ponsel masing-masing tetap ada sebagai buku kas biasa.',
+                'Tautan tidak membuka aplikasi: tautan mungkin tidak terbuka di browser bawaan aplikasi pesan. Ketuk **Salin kode** di halaman yang terbuka, lalu tempel seperti cara di atas.'
+            ]
+        }
+    };
+
+    function pick() {
+        var q = /[?&]lang=([a-zA-Z-]+)/.exec(location.search);
+        var list = q ? [q[1]] : [];
+        list = list.concat((navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'en']);
+        for (var i = 0; i < list.length; i++) {
+            var r = String(list[i] || '').toLowerCase();
+            if (r.indexOf('zh') === 0) return (r.indexOf('tw') >= 0 || r.indexOf('hk') >= 0 || r.indexOf('mo') >= 0 || r.indexOf('hant') >= 0) ? 'zh-tw' : 'zh-cn';
+            var base = r.split('-')[0];
+            if (base === 'in') base = 'id';
+            if (T[base]) return base;
+        }
+        return 'en';
+    }
+    var lang = pick();
+    var t = T[lang];
+
+    // 번역문의 **굵게** 만 태그로 바꾼다. 나머지는 이스케이프한다.
+    function rich(s) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    }
+    function list(tag, items) {
+        var html = '<' + tag + '>';
+        for (var i = 0; i < items.length; i++) html += '<li>' + rich(items[i]) + '</li>';
+        return html + '</' + tag + '>';
+    }
+    function para(s, cls) { return '<p' + (cls ? ' class="' + cls + '"' : '') + '>' + rich(s) + '</p>'; }
+    function card(inner) { return '<div class="card">' + inner + '</div>'; }
+    function section(id, title, inner) { return '<h2 id="' + id + '">' + rich(title) + '</h2>' + inner; }
+
+    document.documentElement.lang = lang;
+    document.title = t.title + ' - Pockee';
+    document.getElementById('page').innerHTML =
+        '<h1>' + rich(t.title) + '</h1>' + para(t.intro) + para(t.intro2) +
+        section('prepare', t.hPrep, card(list('ul', t.prep))) +
+        section('backup', t.hBackup, card(list('ol', t.backup) + para(t.backupNote, 'note'))) +
+        section('nobackup', t.hNoBackup,
+            para(t.nbIntro) +
+            card('<h3>' + rich(t.hNbMember) + '</h3>' + list('ol', t.nbMember)) +
+            card('<h3>' + rich(t.hNbOwner) + '</h3>' + list('ol', t.nbOwner) + para(t.nbNote, 'note')) +
+            para(t.nbNote2)) +
+        section('cooldown', t.hCool, card(para(t.coolIntro) + list('ul', t.cool) + para(t.coolNote, 'note'))) +
+        section('notme', t.hNotMe, card(list('ol', t.notme) + para(t.notmeNote, 'note'))) +
+        section('safety', t.hSafe, card(list('ul', t.safe))) +
+        section('trouble', t.hTr, card(list('ul', t.tr)));
+
+    var route = location.hash.replace('#', '').replace(/[^a-z]/g, '');
+    if (route) {
+        var target = document.getElementById(route);
+        if (target) target.scrollIntoView();
+    }
+})();
+</script>
+</body>
+</html>

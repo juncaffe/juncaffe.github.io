@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recover the owner seat - Pockee</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#FFF9F0">
+    <script>
+    // Safari 스마트 앱 배너. [열기]를 누르면 app-argument(https://pockee.app/recover#가계부코드)가 앱 onOpenURL로 간다. 앱이 없으면 [받기].
+    (function () {
+        var m = /^#([A-Za-z0-9-]{1,64})$/.exec(location.hash);
+        var meta = document.createElement('meta');
+        meta.name = 'apple-itunes-app';
+        meta.content = 'app-id=6829112661' + (m ? ', app-argument=https://pockee.app/recover#' + m[1] : '');
+        document.head.appendChild(meta);
+    })();
+    </script>
+    <link rel="icon" type="image/webp" href="assets/images/ic_launcher_512px.webp">
+    <!-- 이 페이지의 #가계부코드는 서버·분석 도구로 보내지 않는다(gtag 등 외부 스크립트 없음). 복구 PIN 입력칸은 두지 않는다(PIN은 앱에서만 입력). -->
+    <style>
+        :root { --primary: #9C5F2A; --bg: #FFF9F0; --surface: #fff; --text: #2E231B; --sub: #8A7B70; --border: #EADFD1; }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif; background: var(--bg); color: var(--text); }
+        main { max-width: 480px; margin: 0 auto; padding: 48px 20px; text-align: center; }
+        h1 { font-size: 22px; margin: 0 0 12px; }
+        p { color: var(--sub); line-height: 1.6; margin: 8px 0; }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px 16px; margin: 24px 0; }
+        .code { font-size: 16px; font-weight: 700; color: var(--primary); word-break: break-all; font-variant-numeric: tabular-nums; user-select: all; }
+        .btn { display: inline-block; margin-top: 16px; padding: 14px 24px; background: var(--primary); color: #fff; border-radius: 12px; text-decoration: none; font-weight: 600; border: 0; font-size: 16px; font-family: inherit; cursor: pointer; }
+        .btn.secondary { background: transparent; color: var(--primary); border: 1px solid var(--primary); margin-top: 12px; }
+        .link { color: var(--primary); font-weight: 600; }
+        .steps { color: var(--text); font-weight: 600; }
+    </style>
+</head>
+<body>
+<main>
+    <h1 id="title"></h1>
+    <p id="desc"></p>
+    <div class="card" id="codeCard" hidden>
+        <p id="codeNote"></p>
+        <div class="code" id="code"></div>
+        <button type="button" class="btn secondary" id="copy"></button>
+    </div>
+    <p class="steps" id="steps"></p>
+    <a class="btn" id="store" href="https://play.google.com/store/apps/details?id=com.juncaffe.pockee"></a>
+    <p><a class="link" id="guide" href="/guide/owner-recovery#nobackup"></a></p>
+</main>
+<script>
+(function () {
+    // [제목, 설명, 코드 안내, 따라 할 순서, 받기, 앱에서 열기, 코드 복사, 복사됨, 안내 보기]
+    var T = {
+        en: ['Recover the owner seat', 'Open this link on the new phone with Pockee installed. Recovering needs the recovery PIN the owner set. The PIN is never put in this link, so enter it in the app.', 'Ledger code', 'In Pockee: Ledger list > Join shared ledger > Recover owner seat. Enter the ledger code and the recovery PIN.', 'Get Pockee', 'Open in Pockee', 'Copy code', 'Copied', 'How to recover the owner seat'],
+        ko: ['오너 자리 복구', '새 휴대폰에서 Pockee가 설치된 상태로 이 링크를 열어 주세요. 복구하려면 오너가 정해 둔 복구 PIN이 필요해요. PIN은 이 링크에 담기지 않으니 앱에서 직접 입력하세요.', '가계부 코드', 'Pockee 앱에서 가계부 목록 > 공동 가계부 참여 > 오너 자리 되찾기를 눌러 가계부 코드와 복구 PIN을 입력하세요.', 'Pockee 받기', 'Pockee에서 열기', '코드 복사', '복사했어요', '오너 자리 되찾는 방법 보기'],
+        ja: ['オーナー席の復旧', 'Pockeeをインストールした新しいスマートフォンでこのリンクを開いてください。復旧にはオーナーが決めた復旧PINが必要です。PINはこのリンクに含まれないので、アプリで直接入力してください。', '家計簿コード', 'Pockeeアプリで 家計簿一覧 > 共有家計簿に参加 > オーナーの席を取り戻す を開き、家計簿コードと復旧PINを入力してください。', 'Pockeeを入手', 'Pockeeで開く', 'コードをコピー', 'コピーしました', 'オーナーの席を取り戻す方法を見る'],
+        'zh-cn': ['恢复所有者席位', '请在已安装 Pockee 的新手机上打开此链接。恢复需要所有者设置的恢复 PIN。PIN 不会包含在此链接中，请在应用中直接输入。', '账本代码', '在 Pockee 中打开 账本列表 > 加入共享账本 > 找回所有者席位，然后输入账本代码和恢复 PIN。', '获取 Pockee', '在 Pockee 中打开', '复制代码', '已复制', '查看找回所有者席位的方法'],
+        'zh-tw': ['恢復擁有者席位', '請在已安裝 Pockee 的新手機上開啟此連結。恢復需要擁有者設定的恢復 PIN。PIN 不會包含在此連結中，請在應用程式中直接輸入。', '帳本代碼', '在 Pockee 中開啟 帳本列表 > 加入共享帳本 > 取回擁有者席位，然後輸入帳本代碼和恢復 PIN。', '取得 Pockee', '在 Pockee 中開啟', '複製代碼', '已複製', '查看取回擁有者席位的方法'],
+        vi: ['Khôi phục vị trí chủ sổ', 'Hãy mở liên kết này trên điện thoại mới đã cài Pockee. Khôi phục cần mã PIN khôi phục mà chủ sổ đã đặt. PIN không nằm trong liên kết này nên hãy nhập trực tiếp trong ứng dụng.', 'Mã sổ', 'Trong Pockee: Danh sách sổ > Tham gia sổ chi tiêu chung > Lấy lại chỗ chủ sở hữu. Nhập mã sổ và PIN khôi phục.', 'Tải Pockee', 'Mở trong Pockee', 'Sao chép mã', 'Đã sao chép', 'Xem cách lấy lại chỗ chủ sở hữu'],
+        ms: ['Pulihkan kerusi pemilik', 'Buka pautan ini pada telefon baharu yang memasang Pockee. Pemulihan memerlukan PIN pemulihan yang ditetapkan pemilik. PIN tidak dimasukkan dalam pautan ini, jadi masukkan terus dalam aplikasi.', 'Kod lejar', 'Dalam Pockee: Senarai lejar > Sertai lejar kongsi > Tuntut semula kerusi pemilik. Masukkan kod lejar dan PIN pemulihan.', 'Dapatkan Pockee', 'Buka dalam Pockee', 'Salin kod', 'Disalin', 'Lihat cara menuntut semula kerusi pemilik'],
+        hi: ['स्वामी की सीट वापस पाएँ', 'Pockee इंस्टॉल वाले नए फ़ोन पर यह लिंक खोलें। वापस पाने के लिए स्वामी का तय किया रिकवरी PIN चाहिए। PIN इस लिंक में नहीं होता, इसलिए ऐप में ही दर्ज करें।', 'खाताबही कोड', 'Pockee में: खाताबही सूची > साझा खाताबही से जुड़ें > स्वामी की सीट वापस पाएँ खोलें, फिर खाताबही कोड और रिकवरी PIN दर्ज करें।', 'Pockee पाएँ', 'Pockee में खोलें', 'कोड कॉपी करें', 'कॉपी हो गया', 'स्वामी की सीट वापस पाने का तरीका देखें'],
+        id: ['Pulihkan kursi pemilik', 'Buka tautan ini di ponsel baru yang sudah terpasang Pockee. Pemulihan memerlukan PIN pemulihan yang ditetapkan pemilik. PIN tidak ada di tautan ini, jadi masukkan langsung di aplikasi.', 'Kode buku kas', 'Di Pockee: Daftar buku kas > Gabung ke buku kas bersama > Ambil kembali kursi pemilik. Masukkan kode buku kas dan PIN pemulihan.', 'Dapatkan Pockee', 'Buka di Pockee', 'Salin kode', 'Tersalin', 'Lihat cara mengambil kembali kursi pemilik']
+    };
+    function pick() {
+        var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'en'];
+        for (var i = 0; i < list.length; i++) {
+            var r = String(list[i] || '').toLowerCase();
+            if (r.indexOf('zh') === 0) return (r.indexOf('tw') >= 0 || r.indexOf('hk') >= 0 || r.indexOf('mo') >= 0 || r.indexOf('hant') >= 0) ? 'zh-tw' : 'zh-cn';
+            var base = r.split('-')[0];
+            if (base === 'in') base = 'id';
+            if (T[base]) return base;
+        }
+        return 'en';
+    }
+    var lang = pick();
+    var t = T[lang];
+    document.documentElement.lang = lang;
+    document.title = t[0] + ' - Pockee';
+    document.getElementById('title').textContent = t[0];
+    document.getElementById('desc').textContent = t[1];
+    document.getElementById('codeNote').textContent = t[2];
+    document.getElementById('steps').textContent = t[3];
+    document.getElementById('store').textContent = t[4];
+    document.getElementById('copy').textContent = t[6];
+    var guide = document.getElementById('guide');
+    guide.textContent = t[8];
+    guide.href = '/guide/owner-recovery?lang=' + lang + '#nobackup';
+    var m = /^#([A-Za-z0-9-]{1,64})$/.exec(location.hash);
+    if (m) {
+        var id = m[1];
+        document.getElementById('code').textContent = id;
+        document.getElementById('codeCard').hidden = false;
+        document.getElementById('copy').addEventListener('click', function () {
+            var btn = this;
+            function done() { btn.textContent = t[7]; }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(id).then(done, function () { window.prompt(t[2], id); });
+            } else {
+                window.prompt(t[2], id);
+            }
+        });
+        // 앱 안 브라우저 · 주소창으로 연 경우 App Links가 실행되지 않으므로 버튼이 앱을 직접 연다(없으면 Play 스토어).
+        // parseUri는 마지막 '#'부터 Intent 문법으로 읽어 앱에는 https://pockee.app/recover#가계부코드가 그대로 간다.
+        if (/Android/i.test(navigator.userAgent)) {
+            var store = document.getElementById('store');
+            store.href = 'intent://pockee.app/recover#' + id + '#Intent;scheme=https;package=com.juncaffe.pockee;S.browser_fallback_url=' + encodeURIComponent(store.href) + ';end';
+            store.textContent = t[5];
+        }
+    }
+})();
+</script>
+</body>
+</html>

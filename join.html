@@ -19,7 +19,7 @@
     })();
     </script>
     <link rel="icon" type="image/webp" href="assets/images/ic_launcher_512px.webp">
-    <!-- 이 페이지의 #PIN은 서버·분석 도구로 보내지 않는다(gtag 등 외부 스크립트 없음). -->
+    <!-- 이 페이지의 #PIN은 서버·분석 도구로 보내지 않는다(gtag 등 외부 스크립트 없음). ios-status.js의 App Store 공개 조회에는 앱 ID만 보낸다. -->
     <style>
         :root { --primary: #9C5F2A; --bg: #FFF9F0; --surface: #fff; --text: #2E231B; --sub: #8A7B70; --border: #EADFD1; }
         * { box-sizing: border-box; }
@@ -31,6 +31,7 @@
         .pin { font-size: 40px; font-weight: 700; letter-spacing: 8px; color: var(--primary); font-variant-numeric: tabular-nums; }
         .btn { display: inline-block; margin-top: 16px; padding: 14px 24px; background: var(--primary); color: #fff; border-radius: 12px; text-decoration: none; font-weight: 600; }
         .steps { color: var(--text); font-weight: 600; }
+        .ios-pending { opacity: 0.55; pointer-events: none; cursor: default; }
     </style>
 </head>
 <body>
@@ -44,6 +45,7 @@
     <p class="steps" id="steps"></p>
     <a class="btn" id="store" href="https://play.google.com/store/apps/details?id=com.juncaffe.pockee"></a>
 </main>
+<script src="/ios-status.js"></script>
 <script>
 (function () {
     var T = {
@@ -77,6 +79,13 @@
     document.getElementById('pinNote').textContent = t[2];
     document.getElementById('steps').textContent = t[3];
     document.getElementById('store').textContent = t[4];
+    // iPhone · iPad에서는 [받기]가 App Store로 간다(iPadOS Safari는 Mac UA라 터치 지점 수로 가린다).
+    // App Store 공개 전에는 누를 수 없는 "심사 중" 표시가 되고, 공개가 확인되면 링크로 바뀐다(ios-status.js).
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+        var iosStore = document.getElementById('store');
+        window.PockeeIos.apply(iosStore, lang, t[4]);
+        window.PockeeIos.onLive(function () { window.PockeeIos.apply(iosStore, lang, t[4]); });
+    }
     var m = /^#(\d{6})$/.exec(location.hash);
     if (m) {
         document.getElementById('pin').textContent = m[1];

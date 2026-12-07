@@ -236,6 +236,13 @@
             background: #7D4A20;
         }
 
+        /* App Store 공개 전 "iOS 출시 심사 중" 표시(ios-status.js). 누를 수 없다. */
+        .ios-pending {
+            opacity: 0.55;
+            pointer-events: none;
+            cursor: default;
+        }
+
         .learn-link {
             display: inline-flex;
             align-items: center;
@@ -1430,6 +1437,17 @@
                    data-i18n="storeLink">
                     Get Pockee on Google Play
                 </a>
+                <a href="https://apps.apple.com/app/id6829112661"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="store-link primary-cta"
+                   data-track="app_store_click"
+                   data-source="pockee_fx"
+                   data-page="pockee_data"
+                   data-position="hero_cta"
+                   data-i18n="appStoreLink">
+                    Get Pockee on the App Store
+                </a>
                 <a href="../index.html"
                    class="learn-link"
                    data-track="learn_more_click"
@@ -1462,6 +1480,7 @@
                data-source="pockee_fx"
                data-page="pockee_data"
                data-position="fx_banner"
+               data-store-switch
                data-i18n="bannerBtn">
                 Pockee 보기
             </a>
@@ -1623,6 +1642,17 @@
                    data-i18n="storeLink">
                     Get Pockee on Google Play
                 </a>
+                <a href="https://apps.apple.com/app/id6829112661"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="store-link primary-cta"
+                   data-track="app_store_click"
+                   data-source="pockee_fx"
+                   data-page="pockee_data"
+                   data-position="promo_cta"
+                   data-i18n="appStoreLink">
+                    Get Pockee on the App Store
+                </a>
                 <a href="../index.html"
                    class="learn-link"
                    data-track="learn_more_click"
@@ -1652,6 +1682,7 @@
                    data-source="pockee_loan"
                    data-page="pockee_data"
                    data-position="loan_banner"
+                   data-store-switch
                    data-i18n="bannerBtn">
                     Pockee 보기
                 </a>
@@ -1791,6 +1822,17 @@
                        data-i18n="storeLink">
                         Google Play에서 Pockee 보기
                     </a>
+                    <a href="https://apps.apple.com/app/id6829112661"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="store-link primary-cta"
+                       data-track="app_store_click"
+                       data-source="pockee_loan"
+                       data-page="pockee_data"
+                       data-position="loan_promo_cta"
+                       data-i18n="appStoreLink">
+                        Get Pockee on the App Store
+                    </a>
                     <a href="../index.html"
                        class="learn-link"
                        data-track="learn_more_click"
@@ -1845,16 +1887,28 @@
                    data-i18n="storeLink">
                     Get Pockee on Google Play
                 </a>
+                <span aria-hidden="true"> · </span>
+                <a href="https://apps.apple.com/app/id6829112661"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   data-track="app_store_click"
+                   data-source="pockee_fx"
+                   data-page="pockee_data"
+                   data-position="footer_cta"
+                   data-i18n="appStoreLink">
+                    Get Pockee on the App Store
+                </a>
             </div>
             <div style="margin-top: 14px;" data-i18n="footerSource">
                 Primary source: Korea Exim Bank · Supplementary source: Frankfurter · Original base currency: KRW
             </div>
             <div style="margin-top: 12px; font-size: 12px; line-height: 1.5;" data-i18n="analyticsNotice">
-                This site uses Google Analytics to understand page visits and Play Store link clicks. No personally identifiable information is intentionally collected.
+                This site uses Google Analytics to understand page visits and app store link clicks. No personally identifiable information is intentionally collected.
             </div>
         </footer>
     </div>
 
+    <script src="../ios-status.js"></script>
     <script>
         const FX_DATA_BASE_URL = 'https://pockee.app/pockee-data/fx/';
         const getUrl = (path) => {
@@ -2077,10 +2131,27 @@
             return `https://play.google.com/store/apps/details?id=com.juncaffe.pockee&referrer=${encodeURIComponent(referrer)}`;
         }
 
+        // iPadOS Safari는 Mac UA를 보내므로 터치 지점 수로 가린다.
+        const IS_APPLE_MOBILE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
         function updateTrackedLinks() {
+            // 스토어 버튼이 하나뿐인 배너(data-store-switch)는 iPhone·iPad에서 App Store로 보낸다.
+            // App Store 공개 전에는 바꾸지 않고 Google Play로 둔다.
+            if (IS_APPLE_MOBILE && window.PockeeIos.isLive()) {
+                document.querySelectorAll('[data-store-switch]').forEach(link => {
+                    link.dataset.track = 'app_store_click';
+                });
+            }
+
             document.querySelectorAll('[data-track="play_store_click"]').forEach(link => {
                 const position = link.dataset.position || 'unknown';
                 link.setAttribute('href', getPlayStoreUrl(position, currentLanguage));
+            });
+
+            // 공개 전에는 누를 수 없는 "심사 중" 표시, 공개 후에는 App Store 링크(ios-status.js).
+            document.querySelectorAll('[data-track="app_store_click"]').forEach(link => {
+                const key = link.getAttribute('data-i18n');
+                window.PockeeIos.apply(link, currentLanguage, key ? text(key) : null);
             });
         }
 
@@ -2147,6 +2218,7 @@
                 subtitle: 'Check KRW-based exchange rates and manage overseas spending with Pockee.',
                 appNote: 'This exchange-rate data is also used by Pockee’s multi-currency personal finance features.',
                 storeLink: 'Get Pockee on Google Play',
+                appStoreLink: 'Get Pockee on the App Store',
                 learnMoreLink: 'Learn more about Pockee',
                 promoEyebrow: 'Pockee for overseas spending',
                 promoTitle: 'Don’t stop at checking rates. Keep your overseas spending organized with Pockee.',
@@ -2192,7 +2264,7 @@
                 error: '⚠️ Failed to load V2 data: Exchange rate information may not have been generated yet, or an error has occurred.',
                 footerTitle: 'Exchange-rate data for Pockee personal finance app',
                 footerSource: 'Primary source: Korea Exim Bank · Supplementary source: Frankfurter · Original base currency: KRW',
-                analyticsNotice: 'This site uses Google Analytics to understand page visits, Play Store link clicks, and share link clicks. No personally identifiable information is intentionally collected.',
+                analyticsNotice: 'This site uses Google Analytics to understand page visits, app store link clicks, and share link clicks. No personally identifiable information is intentionally collected.',
                 shareTitle: 'Share this conversion',
                 shareDesc: 'Copy a link with the selected language, base currency, amount, and search filter.',
                 shareButton: 'Copy link',
@@ -2273,6 +2345,7 @@
                 subtitle: '원화 기준 환율을 확인하고, 해외 결제 내역은 Pockee에서 함께 관리하세요.',
                 appNote: '이 환율 데이터는 Pockee의 다중 통화 가계부 기능에도 사용됩니다.',
                 storeLink: 'Google Play에서 Pockee 보기',
+                appStoreLink: 'App Store에서 Pockee 보기',
                 learnMoreLink: 'Pockee 알아보기',
                 promoEyebrow: '해외 결제 관리도 Pockee로',
                 promoTitle: '환율 확인에서 끝내지 말고, 해외 결제 내역까지 Pockee에서 정리하세요.',
@@ -2318,7 +2391,7 @@
                 error: '데이터를 불러오지 못했습니다. 환율 데이터가 아직 생성되지 않았거나 오류가 발생했을 수 있습니다.',
                 footerTitle: 'Pockee 가계부 앱용 환율 데이터',
                 footerSource: '기본 출처: 수출입은행 · 보완 출처: Frankfurter · 원본 기준 통화: KRW',
-                analyticsNotice: '이 사이트는 페이지 방문, Play Store 링크 클릭, 공유 링크 클릭을 파악하기 위해 Google Analytics를 사용합니다. 개인을 직접 식별할 수 있는 정보는 의도적으로 수집하지 않습니다.',
+                analyticsNotice: '이 사이트는 페이지 방문, 앱 스토어 링크 클릭, 공유 링크 클릭을 파악하기 위해 Google Analytics를 사용합니다. 개인을 직접 식별할 수 있는 정보는 의도적으로 수집하지 않습니다.',
                 shareTitle: '계산 결과 공유',
                 shareDesc: '선택한 언어, 기준 통화, 금액, 검색 필터가 담긴 링크를 복사할 수 있어요.',
                 shareButton: '링크 복사',
@@ -2399,6 +2472,7 @@
                 subtitle: 'KRW基準の為替レートを確認し、海外支出もPockeeで管理できます。',
                 appNote: 'この為替データは、Pockeeの多通貨家計簿機能にも使用されます。',
                 storeLink: 'Google PlayでPockeeを見る',
+                appStoreLink: 'App StoreでPockeeを見る',
                 learnMoreLink: 'Pockeeについて見る',
                 promoEyebrow: '海外支出もPockeeで管理',
                 promoTitle: '為替の確認だけで終わらせず、海外で使ったお金もPockeeで整理しましょう。',
@@ -2444,7 +2518,7 @@
                 error: 'データを読み込めませんでした。為替データがまだ生成されていないか、エラーが発生した可能性があります。',
                 footerTitle: 'Pockee家計簿アプリ用の為替データ',
                 footerSource: '主要ソース: 韓国輸出入銀行 · 補完ソース: Frankfurter · 元の基準通貨: KRW',
-                analyticsNotice: 'このサイトでは、ページ訪問数、Google Playリンクのクリック、共有リンクのクリックを把握するためにGoogle Analyticsを使用します。個人を直接識別できる情報を意図的に収集することはありません。',
+                analyticsNotice: 'このサイトでは、ページ訪問数、アプリストアのリンクのクリック、共有リンクのクリックを把握するためにGoogle Analyticsを使用します。個人を直接識別できる情報を意図的に収集することはありません。',
                 shareTitle: '計算結果を共有',
                 shareDesc: '選択した言語、基準通貨、金額、検索フィルターを含むリンクをコピーできます。',
                 shareButton: 'リンクをコピー',
@@ -2525,6 +2599,7 @@
                 subtitle: '查看基于KRW的汇率，并用Pockee管理海外消费。',
                 appNote: '这些汇率数据也用于Pockee的多币种记账功能。',
                 storeLink: '在 Google Play 查看 Pockee',
+                appStoreLink: '在 App Store 查看 Pockee',
                 learnMoreLink: '了解 Pockee',
                 promoEyebrow: '用Pockee管理海外消费',
                 promoTitle: '不要只停留在查看汇率，也把海外消费记录整理到Pockee里。',
@@ -2570,7 +2645,7 @@
                 error: '⚠️ 无法加载V2数据。汇率数据可能尚未生成，或发生了错误。',
                 footerTitle: 'Pockee 记账应用汇率数据',
                 footerSource: '主要来源：韩国进出口银行 · 补充来源：Frankfurter · 原始基准货币：KRW',
-                analyticsNotice: '本网站使用 Google Analytics 了解页面访问、Google Play 链接点击和分享链接点击情况。我们不会有意收集可直接识别个人身份的信息。',
+                analyticsNotice: '本网站使用 Google Analytics 了解页面访问、应用商店链接点击和分享链接点击情况。我们不会有意收集可直接识别个人身份的信息。',
                 shareTitle: '分享此换算结果',
                 shareDesc: '复制包含所选语言、基准货币、金额和搜索筛选条件的链接。',
                 shareButton: '复制链接',
@@ -2651,6 +2726,7 @@
                 subtitle: '查看以KRW為基準的匯率，並用Pockee管理海外消費。',
                 appNote: '這些匯率資料也用於Pockee的多幣別記帳功能。',
                 storeLink: '在 Google Play 查看 Pockee',
+                appStoreLink: '在 App Store 查看 Pockee',
                 learnMoreLink: '了解 Pockee',
                 promoEyebrow: '用Pockee管理海外消費',
                 promoTitle: '不要只停留在查看匯率，也把海外消費紀錄整理到Pockee裡。',
@@ -2696,7 +2772,7 @@
                 error: '⚠️ 無法載入V2資料。匯率資料可能尚未產生，或發生錯誤。',
                 footerTitle: 'Pockee 記帳 App 匯率資料',
                 footerSource: '主要來源：韓國輸出入銀行 · 補充來源：Frankfurter · 原始基準幣別：KRW',
-                analyticsNotice: '本網站使用 Google Analytics 了解頁面造訪、Google Play 連結點擊和分享連結點擊情況。我們不會有意收集可直接識別個人身分的資訊。',
+                analyticsNotice: '本網站使用 Google Analytics 了解頁面造訪、應用程式商店連結點擊和分享連結點擊情況。我們不會有意收集可直接識別個人身分的資訊。',
                 shareTitle: '分享此換算結果',
                 shareDesc: '複製包含所選語言、基準幣別、金額和搜尋篩選條件的連結。',
                 shareButton: '複製連結',
@@ -2777,6 +2853,7 @@
                 subtitle: 'Xem tỷ giá hối đoái KRW và quản lý chi tiêu nước ngoài với Pockee.',
                 appNote: 'Dữ liệu tỷ giá này cũng được dùng trong tính năng sổ tài chính đa tiền tệ của Pockee.',
                 storeLink: 'Tải Pockee trên Google Play',
+                appStoreLink: 'Tải Pockee trên App Store',
                 learnMoreLink: 'Tìm hiểu thêm về Pockee',
                 promoEyebrow: 'Pockee cho chi tiêu nước ngoài',
                 promoTitle: 'Đừng chỉ xem tỷ giá. Hãy quản lý chi tiêu nước ngoài với Pockee.',
@@ -2822,7 +2899,7 @@
                 error: '⚠️ Không thể tải dữ liệu V2. Dữ liệu tỷ giá có thể chưa được tạo hoặc đã xảy ra lỗi.',
                 footerTitle: 'Dữ liệu tỷ giá cho ứng dụng tài chính Pockee',
                 footerSource: 'Nguồn chính: Korea Exim Bank · Nguồn bổ sung: Frankfurter · Tiền tệ cơ sở gốc: KRW',
-                analyticsNotice: 'Trang web này sử dụng Google Analytics để hiểu lượt truy cập trang, lượt nhấp vào liên kết Play Store và lượt nhấp chia sẻ liên kết. Chúng tôi không cố tình thu thập thông tin nhận dạng cá nhân.',
+                analyticsNotice: 'Trang web này sử dụng Google Analytics để hiểu lượt truy cập trang, lượt nhấp vào liên kết cửa hàng ứng dụng và lượt nhấp chia sẻ liên kết. Chúng tôi không cố tình thu thập thông tin nhận dạng cá nhân.',
                 shareTitle: 'Chia sẻ kết quả quy đổi này',
                 shareDesc: 'Sao chép liên kết với ngôn ngữ, tiền tệ cơ sở, số tiền và bộ lọc tìm kiếm đã chọn.',
                 shareButton: 'Sao chép liên kết',
@@ -2903,6 +2980,7 @@
                 subtitle: 'Semak kadar pertukaran berasaskan KRW dan uruskan perbelanjaan luar negara dengan Pockee.',
                 appNote: 'Data kadar pertukaran ini juga digunakan oleh ciri kewangan peribadi pelbagai mata wang Pockee.',
                 storeLink: 'Dapatkan Pockee di Google Play',
+                appStoreLink: 'Dapatkan Pockee di App Store',
                 learnMoreLink: 'Ketahui lebih lanjut tentang Pockee',
                 promoEyebrow: 'Pockee untuk perbelanjaan luar negara',
                 promoTitle: 'Jangan berhenti sekadar semak kadar. Uruskan perbelanjaan luar negara anda dengan Pockee.',
@@ -2948,7 +3026,7 @@
                 error: '⚠️ Gagal memuatkan data V2. Maklumat kadar pertukaran mungkin belum dijana atau ralat telah berlaku.',
                 footerTitle: 'Data kadar pertukaran untuk aplikasi kewangan peribadi Pockee',
                 footerSource: 'Sumber utama: Korea Exim Bank · Sumber tambahan: Frankfurter · Mata wang asas asal: KRW',
-                analyticsNotice: 'Laman web ini menggunakan Google Analytics untuk memahami lawatan halaman, klik pautan Play Store dan klik pautan kongsi. Tiada maklumat yang dapat mengenal pasti individu dikumpul secara sengaja.',
+                analyticsNotice: 'Laman web ini menggunakan Google Analytics untuk memahami lawatan halaman, klik pautan gedung aplikasi dan klik pautan kongsi. Tiada maklumat yang dapat mengenal pasti individu dikumpul secara sengaja.',
                 shareTitle: 'Kongsi penukaran ini',
                 shareDesc: 'Salin pautan dengan bahasa, mata wang asas, jumlah dan penapis carian yang dipilih.',
                 shareButton: 'Salin pautan',
@@ -3029,6 +3107,7 @@
                 subtitle: 'KRW-आधारित विनिमय दरें जांचें और Pockee के साथ विदेशी खर्चों का प्रबंधन करें।',
                 appNote: 'यह विनिमय दर डेटा Pockee की बहु-मुद्रा व्यक्तिगत वित्त सुविधाओं में भी उपयोग होता है।',
                 storeLink: 'Google Play पर Pockee पाएं',
+                appStoreLink: 'App Store पर Pockee पाएं',
                 learnMoreLink: 'Pockee के बारे में अधिक जानें',
                 promoEyebrow: 'विदेशी खर्चों के लिए Pockee',
                 promoTitle: 'सिर्फ दर जांचकर न रुकें। Pockee से अपने विदेशी खर्चों को व्यवस्थित रखें।',
@@ -3074,7 +3153,7 @@
                 error: 'डेटा लोड करने में विफल। विनिमय दर जानकारी अभी तक उत्पन्न नहीं हुई हो सकती है, या कोई त्रुटि हुई है।',
                 footerTitle: 'Pockee व्यक्तिगत वित्त ऐप के लिए विनिमय दर डेटा',
                 footerSource: 'प्राथमिक स्रोत: Korea Exim Bank · पूरक स्रोत: Frankfurter · मूल आधार मुद्रा: KRW',
-                analyticsNotice: 'यह साइट पृष्ठ विज़िट, Play Store लिंक क्लिक और शेयर लिंक क्लिक समझने के लिए Google Analytics का उपयोग करती है। जानबूझकर कोई व्यक्तिगत पहचान योग्य जानकारी एकत्र नहीं की जाती।',
+                analyticsNotice: 'यह साइट पृष्ठ विज़िट, ऐप स्टोर लिंक क्लिक और शेयर लिंक क्लिक समझने के लिए Google Analytics का उपयोग करती है। जानबूझकर कोई व्यक्तिगत पहचान योग्य जानकारी एकत्र नहीं की जाती।',
                 shareTitle: 'यह रूपांतरण शेयर करें',
                 shareDesc: 'चुनी गई भाषा, आधार मुद्रा, राशि और खोज फ़िल्टर के साथ एक लिंक कॉपी करें।',
                 shareButton: 'लिंक कॉपी करें',
@@ -3155,6 +3234,7 @@
                 subtitle: 'Cek kurs berbasis KRW dan kelola pengeluaran luar negeri dengan Pockee.',
                 appNote: 'Data kurs ini juga digunakan oleh fitur keuangan pribadi multimata uang Pockee.',
                 storeLink: 'Dapatkan Pockee di Google Play',
+                appStoreLink: 'Dapatkan Pockee di App Store',
                 learnMoreLink: 'Pelajari lebih lanjut tentang Pockee',
                 promoEyebrow: 'Pockee untuk pengeluaran luar negeri',
                 promoTitle: 'Jangan hanya cek kurs. Kelola pengeluaran luar negeri Anda dengan Pockee.',
@@ -3200,7 +3280,7 @@
                 error: '⚠️ Gagal memuat data V2. Informasi kurs mungkin belum dibuat atau terjadi kesalahan.',
                 footerTitle: 'Data kurs untuk aplikasi keuangan pribadi Pockee',
                 footerSource: 'Sumber utama: Korea Exim Bank · Sumber tambahan: Frankfurter · Mata uang dasar asli: KRW',
-                analyticsNotice: 'Situs ini menggunakan Google Analytics untuk memahami kunjungan halaman, klik tautan Play Store, dan klik tautan bagikan. Tidak ada informasi yang dapat mengidentifikasi individu yang dikumpulkan secara sengaja.',
+                analyticsNotice: 'Situs ini menggunakan Google Analytics untuk memahami kunjungan halaman, klik tautan toko aplikasi, dan klik tautan bagikan. Tidak ada informasi yang dapat mengidentifikasi individu yang dikumpulkan secara sengaja.',
                 shareTitle: 'Bagikan konversi ini',
                 shareDesc: 'Salin tautan dengan bahasa, mata uang dasar, jumlah, dan filter pencarian yang dipilih.',
                 shareButton: 'Salin tautan',
@@ -3784,12 +3864,14 @@
             document.documentElement.lang = currentLanguage;
             updateSeoTags();
             updateLearnMoreLinks();
-            updateTrackedLinks();
 
             document.querySelectorAll('[data-i18n]').forEach(element => {
                 const key = element.getAttribute('data-i18n');
                 element.textContent = text(key);
             });
+
+            // 문구를 넣은 뒤에 불러야 App Store 버튼의 "심사 중" 문구가 덮이지 않는다.
+            updateTrackedLinks();
 
             document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
                 const key = element.getAttribute('data-i18n-placeholder');
@@ -4071,6 +4153,8 @@
                 });
 
                 initClickTracking();
+                // 페이지를 연 뒤 App Store 공개가 확인되면 링크를 다시 건다.
+                window.PockeeIos.onLive(updateTrackedLinks);
                 initFxUsageTracking();
                 initializeLoanCurrencyDropdown();
                 calculateLoan();

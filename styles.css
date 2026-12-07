@@ -224,6 +224,14 @@ h1 {
     background: var(--primary-soft);
 }
 
+/* App Store 공개 전 "iOS 출시 심사 중" 표시(ios-status.js). 누를 수 없다. */
+.ios-pending {
+    opacity: 0.55;
+    pointer-events: none;
+    cursor: default;
+    box-shadow: none;
+}
+
 .hero-points {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

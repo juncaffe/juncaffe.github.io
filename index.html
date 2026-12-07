@@ -7,8 +7,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pockee Budget - Expense Tracker, Assets &amp; Car Log</title>
-    <meta name="description" content="Pockee logs receipts with a photo and card payments from notifications, then brings budgets, loans, installments, assets, net worth, car expenses and multi-currency spending together.">
-    <meta name="keywords" content="Pockee, budget app, expense tracker, receipt scanner, net worth tracker, asset management, car log, fuel economy, loan tracker, installment tracker, currency converter">
+    <meta name="description" content="Pockee logs receipts with a photo and card payments from notifications, then brings budgets, loans, installments, assets, net worth, car expenses and multi-currency spending together. Share a ledger with family, keep pet records, and back up to Google Drive or iCloud.">
+    <meta name="keywords" content="Pockee, budget app, expense tracker, receipt scanner, net worth tracker, asset management, car log, fuel economy, loan tracker, installment tracker, currency converter, shared budget, family budget, pet tracker">
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#FFF9F0">
     <link rel="icon" type="image/webp" href="./assets/images/ic_launcher_512px.webp">
@@ -116,19 +116,23 @@
   "@type": "SoftwareApplication",
   "name": "Pockee",
   "applicationCategory": "FinanceApplication",
-  "operatingSystem": "Android",
+  "operatingSystem": "Android, iOS",
   "offers": {
     "@type": "Offer",
     "price": "0",
     "priceCurrency": "USD"
   },
   "url": "https://pockee.app/",
-  "downloadUrl": "https://play.google.com/store/apps/details?id=com.juncaffe.pockee",
-  "description": "Pockee logs receipts with a photo and card payments from notifications, then brings budgets, loans, installments, assets, net worth, car expenses and multi-currency spending together."
+  "downloadUrl": [
+    "https://play.google.com/store/apps/details?id=com.juncaffe.pockee",
+    "https://apps.apple.com/app/id6829112661"
+  ],
+  "description": "Pockee logs receipts with a photo and card payments from notifications, then brings budgets, loans, installments, assets, net worth, car expenses and multi-currency spending together. Share a ledger with family, keep pet records, and back up to Google Drive or iCloud."
 }
 </script>
 
 <link rel="stylesheet" href="./styles.css">
+<script defer src="./ios-status.js"></script>
 <script defer src="./i18n.js"></script>
 <script defer src="./app.js"></script>
 </head>
@@ -190,6 +194,17 @@
                        data-i18n="primaryCta">
                         Get Pockee on Google Play
                     </a>
+                    <a class="button button-primary"
+                       href="https://apps.apple.com/app/id6829112661"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       data-track="app_store_click"
+                       data-source="pockee_landing"
+                       data-page="landing"
+                       data-position="hero_cta"
+                       data-i18n="appStoreCta">
+                        Download on the App Store
+                    </a>
                     <a class="button button-secondary" id="heroFxLink" href="./calculator/calculator.html?lang=en"
                        data-track="fx_page_click"
                        data-source="pockee_landing"
@@ -215,6 +230,7 @@
                data-source="pockee_landing"
                data-page="landing"
                data-position="hero_image_cta"
+               data-store-switch
                aria-label="Open Pockee on Google Play">
                 <img src="./assets/images/banner-bbol.webp"
                      alt="Pockee app graphic"
@@ -300,6 +316,30 @@
                         Cute Piggy and Bbol, daily mood notes, colorful themes and dark mode — make Pockee your own.
                     </p>
                 </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">🐾</div>
+                    <h3 class="feature-title" data-i18n="feature7Title">Pet care in one place</h3>
+                    <p class="feature-description" data-i18n="feature7Desc">
+                        Log feeding, weight, medication, walks and symptoms, get reminders for upcoming schedules, and see allergy warnings for food ingredients.
+                    </p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">📈</div>
+                    <h3 class="feature-title" data-i18n="feature8Title">See where your money flows</h3>
+                    <p class="feature-description" data-i18n="feature8Desc">
+                        A cash-flow diagram shows where income comes from and where it goes, and Bbol points out what changed.
+                    </p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">👥</div>
+                    <h3 class="feature-title" data-i18n="feature9Title">A ledger to share with family, partners and friends</h3>
+                    <p class="feature-description" data-i18n="feature9Desc">
+                        Record together in one ledger and see the same entries together.
+                    </p>
+                </article>
             </div>
 
             <div class="extras">
@@ -313,7 +353,19 @@
                 </div>
                 <div class="extra-item">
                     <span class="extra-icon" aria-hidden="true">☁️</span>
-                    <span class="extra-text" data-i18n="extra3">Google Drive backup</span>
+                    <span class="extra-text" data-i18n="extra3">Google Drive &amp; iCloud backup</span>
+                </div>
+                <div class="extra-item">
+                    <span class="extra-icon" aria-hidden="true">🔒</span>
+                    <span class="extra-text" data-i18n="extra4">Ledger lock with biometrics</span>
+                </div>
+                <div class="extra-item">
+                    <span class="extra-icon" aria-hidden="true">📚</span>
+                    <span class="extra-text" data-i18n="extra5">Multiple ledgers, swipe to switch</span>
+                </div>
+                <div class="extra-item">
+                    <span class="extra-icon" aria-hidden="true">📱</span>
+                    <span class="extra-text" data-i18n="extra6">Two-pane layout on tablets &amp; foldables</span>
                 </div>
             </div>
         </section>
@@ -379,7 +431,7 @@
                 Start managing your money with Pockee.
             </h2>
             <p data-i18n="finalDescription">
-                From daily expenses to budgets, assets, net worth, car costs and overseas spending, keep your finances together in one app.
+                From daily expenses to budgets, assets, net worth, car costs, pets and overseas spending, keep your finances together in one app, on your own or with your family.
             </p>
             <div class="cta-row">
                 <a class="button button-primary"
@@ -392,6 +444,17 @@
                    data-position="final_cta"
                    data-i18n="primaryCta">
                     Get Pockee on Google Play
+                </a>
+                <a class="button button-primary"
+                   href="https://apps.apple.com/app/id6829112661"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   data-track="app_store_click"
+                   data-source="pockee_landing"
+                   data-page="landing"
+                   data-position="final_cta"
+                   data-i18n="appStoreCta">
+                    Download on the App Store
                 </a>
             </div>
         </section>
@@ -414,9 +477,17 @@
                data-page="landing"
                data-position="footer_cta"
                data-i18n="footerStore">Google Play</a>
+            <a href="https://apps.apple.com/app/id6829112661"
+               target="_blank"
+               rel="noopener noreferrer"
+               data-track="app_store_click"
+               data-source="pockee_landing"
+               data-page="landing"
+               data-position="footer_cta"
+               data-i18n="footerAppStore">App Store</a>
         </div>
         <div class="footer-notice" data-i18n="analyticsNotice">
-            This site uses Google Analytics to understand page visits, Play Store link clicks, and currency-converter link clicks. No personally identifiable information is intentionally collected.
+            This site uses Google Analytics to understand page visits, app store link clicks, and currency-converter link clicks. No personally identifiable information is intentionally collected.
         </div>
         <div class="footer-legal">
             <a href="./privacy/en.html" target="_blank" data-i18n="privacyLink">Privacy Policy</a>

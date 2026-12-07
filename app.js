@@ -6,7 +6,11 @@
  * 문구와 언어 데이터는 i18n.js에 있다.
  */
 const PLAY_STORE_BASE = 'https://play.google.com/store/apps/details?id=com.juncaffe.pockee';
+const APP_STORE_URL = window.PockeeIos.APP_STORE_URL;
 const SITE_URL = 'https://pockee.app/';
+
+// iPadOS Safari는 Mac UA를 보내므로 터치 지점 수로 가린다.
+const IS_APPLE_MOBILE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 function normalizeLanguage(lang) {
     return window.PockeeLang.normalize(lang);
@@ -37,8 +41,26 @@ function getPlayStoreUrl(position, lang) {
 }
 
 function updateTrackedLinks(lang) {
+    // 스토어 버튼이 하나뿐인 자리(data-store-switch)는 iPhone·iPad에서 App Store로 보낸다.
+    // App Store 공개 전에는 바꾸지 않고 Google Play로 둔다.
+    if (IS_APPLE_MOBILE && window.PockeeIos.isLive()) {
+        document.querySelectorAll('[data-store-switch]').forEach(link => {
+            link.dataset.track = 'app_store_click';
+            if (link.hasAttribute('aria-label')) {
+                link.setAttribute('aria-label', 'Open Pockee on the App Store');
+            }
+        });
+    }
+
     document.querySelectorAll('[data-track="play_store_click"]').forEach(link => {
         link.setAttribute('href', getPlayStoreUrl(link.dataset.position || 'unknown', lang));
+    });
+
+    // 공개 전에는 누를 수 없는 "심사 중" 표시, 공개 후에는 App Store 링크(ios-status.js).
+    const dictionary = I18N[lang] || I18N.en;
+    document.querySelectorAll('[data-track="app_store_click"]').forEach(link => {
+        const key = link.getAttribute('data-i18n');
+        window.PockeeIos.apply(link, lang, key ? dictionary[key] : null);
     });
 
     const fxUrl = getPockeeFxUrl(lang);
@@ -96,14 +118,16 @@ function updateStructuredData(lang, meta) {
         '@type': 'SoftwareApplication',
         name: 'Pockee',
         applicationCategory: 'FinanceApplication',
-        operatingSystem: 'Android',
+        operatingSystem: 'Android, iOS',
         offers: {
             '@type': 'Offer',
             price: '0',
             priceCurrency: 'USD'
         },
         url: SITE_URL,
-        downloadUrl: getPlayStoreUrl('structured_data', lang),
+        downloadUrl: window.PockeeIos.isLive()
+            ? [getPlayStoreUrl('structured_data', lang), APP_STORE_URL]
+            : getPlayStoreUrl('structured_data', lang),
         description: meta.description
     };
 
@@ -168,6 +192,9 @@ function init() {
     }
 
     initClickTracking();
+
+    // 페이지를 연 뒤 App Store 공개가 확인되면 링크를 다시 건다.
+    window.PockeeIos.onLive(() => renderLanguage(getCurrentLanguage()));
 }
 
 init();

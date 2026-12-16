@@ -24,7 +24,8 @@
         vi: 'Bản iOS đang được duyệt',
         ms: 'Versi iOS sedang disemak',
         hi: 'iOS ऐप समीक्षा में है',
-        id: 'Versi iOS sedang ditinjau'
+        id: 'Versi iOS sedang ditinjau',
+        pt: 'App para iOS em análise'
     };
 
     function readStored() {
